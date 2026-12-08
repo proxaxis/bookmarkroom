@@ -1,0 +1,17 @@
+name: bookmarkroom
+
+services:
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    image: bookmarkroom-client:latest
+    container_name: bookmarkroom_client
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    tty: true
+    stdin_open: true
+
