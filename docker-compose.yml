@@ -7,6 +7,8 @@ services:
       dockerfile: Dockerfile.client
     image: bookmarkroom-client:latest
     container_name: bookmarkroom_client
+    environment:
+      VITE_API_TARGET: http://server:3000
     ports:
       - "5173:5173"
     volumes:
@@ -14,4 +16,54 @@ services:
       - /app/node_modules
     tty: true
     stdin_open: true
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: bookmarkroom-server:latest
+    container_name: bookmarkroom_server
+    environment:
+      DATABASE_HOST: database
+      DATABASE_PORT: "3306"
+      DATABASE_NAME: ${MYSQL_DATABASE:-bookmarkroom}
+      DATABASE_USER: ${MYSQL_USER:-bookmarkroom}
+      DATABASE_PASSWORD: ${MYSQL_PASSWORD:-bookmarkroom}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:5173/auth/callback}
+      CLIENT_BASE_URL: ${CLIENT_BASE_URL:-http://localhost:5173}
+      ALLOW_DEV_PREMIUM: ${ALLOW_DEV_PREMIUM:-1}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      database:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+
+  database:
+    image: mysql:8.4
+    container_name: bookmarkroom_database
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-bookmarkroom}
+      MYSQL_USER: ${MYSQL_USER:-bookmarkroom}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-bookmarkroom}
+    ports:
+      - "3306:3306"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database:
 

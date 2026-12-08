@@ -10,6 +10,7 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
     "pinia": "^4.0.3",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
